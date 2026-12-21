@@ -280,7 +280,7 @@ body.is-locked { overflow: hidden; }
 .cover__title {
   position: absolute;
   top: auto;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 110px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 194px);
   left: var(--pad);
   right: var(--pad);
   margin: 0;
@@ -297,7 +297,7 @@ body.is-locked { overflow: hidden; }
   position: absolute;
   left: 0;
   right: 0;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 38px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 68px);
   padding: 0 24px;
   text-align: center;
   text-shadow: none;
