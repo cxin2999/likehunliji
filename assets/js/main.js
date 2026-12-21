@@ -1061,4 +1061,5 @@
       mapFrames.forEach(function (frame) { mapResizeObserver.observe(frame); });
     }
   }
+
 }());
