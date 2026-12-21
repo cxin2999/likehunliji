@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-从 myPhotos/ 生成网站所需的 WebP 图片。
+从 myPhotos/wedding/ 生成网站所需的 WebP 图片（出行攻略图来自 myPhotos/）。
 
 - 自动按 EXIF 方向摆正
 - 将 Display P3 等广色域转成 sRGB，避免浏览器偏色
@@ -25,31 +25,37 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 SRGB = ImageCms.createProfile("sRGB")
 
-# 文件名 -> 源文件（按 contact sheet 的编号）
+# 文件名 -> 源文件（wedding 目录编号 + 出行攻略）
 FILES = {
-    "01": "01f94bc901ac435d6d2e2bb52880bef6.jpg",
-    "02": "372b76b5eee0f1131ece55865c39ce45.jpg",
-    "03": "92bac8a908adf8cfd4cc034ebd5e2698.jpg",
-    "04": "IMG_3099.jpeg",
-    "05": "IMG_3116.jpeg",
-    "06": "IMG_3287.jpeg",
-    "07": "IMG_3295.jpeg",
-    "08": "IMG_3841.jpeg",
-    "09": "IMG_4031.jpeg",
-    "10": "IMG_4040.jpeg",
-    "11": "IMG_4056.jpeg",
-    "12": "IMG_4138.jpeg",
-    "13": "IMG_4219.jpeg",
-    "14": "IMG_4246.jpeg",
-    "15": "IMG_4299.jpeg",
-    "16": "IMG_4429.jpeg",
-    "17": "IMG_4595.jpeg",
-    "18": "IMG_6484.jpeg",
-    "19": "IMG_9907.jpeg",
-    "20": "fxn 2025-05-03 175931.600.JPG",
-    "21": "fxn 2025-05-03 175939.313 2.JPG",
-    "22": "fxn 2025-05-03 175939.313.JPG",
-    "23": "fxn 2025-05-03 180054.263.JPG",
+    "2202": "wedding/_U6A2202.jpg",
+    "2209": "wedding/_U6A2209.jpg",
+    "2216": "wedding/_U6A2216.jpg",
+    "2234": "wedding/_U6A2234.jpg",
+    "2237": "wedding/_U6A2237.jpg",
+    "2265": "wedding/_U6A2265.jpg",
+    "2277": "wedding/_U6A2277.jpg",
+    "2281": "wedding/_U6A2281.jpg",
+    "2282": "wedding/_U6A2282.jpg",
+    "2287": "wedding/_U6A2287.jpg",
+    "2291": "wedding/_U6A2291.jpg",
+    "2294": "wedding/_U6A2294.jpg",
+    "2298": "wedding/_U6A2298.jpg",
+    "2299": "wedding/_U6A2299.jpg",
+    "2302": "wedding/_U6A2302.jpg",
+    "2315": "wedding/_U6A2315.jpg",
+    "2316": "wedding/_U6A2316.jpg",
+    "2353": "wedding/_U6A2353.jpg",
+    "2366": "wedding/_U6A2366.jpg",
+    "2385": "wedding/_U6A2385.jpg",
+    "2387": "wedding/_U6A2387.jpg",
+    "2413": "wedding/_U6A2413.jpg",
+    "2415": "wedding/_U6A2415.jpg",
+    "2428": "wedding/_U6A2428.jpg",
+    "2436": "wedding/_U6A2436.jpg",
+    "2438": "wedding/_U6A2438.jpg",
+    "2440": "wedding/_U6A2440.jpg",
+    "2479": "wedding/_U6A2479.jpg",
+    "travel": "Snipaste_2026-12-16_14-21-06.png",
 }
 
 
@@ -96,20 +102,38 @@ def save_webp(im: Image.Image, name: str, quality: int = 82) -> None:
     print(f"  {path.relative_to(ROOT)}  {path.stat().st_size / 1024:.0f} KB  {im.width}x{im.height}")
 
 
+def build_cover(im: Image.Image, ratio: float, width: int) -> Image.Image:
+    """整宽保留 2:3 原图，上下用影棚背景的边缘像素补齐到封面画幅，避免裁掉两侧的手。"""
+    photo = finish(im, width, 84)
+    target_h = round(width / ratio)
+    pad = max(0, (target_h - photo.height) // 2)
+    bottom_h = max(0, target_h - pad - photo.height)
+    canvas = Image.new("RGB", (width, target_h), "#ECECEC")
+
+    if pad:
+        top = im.crop((0, 0, im.width, 1)).resize((width, pad), Image.LANCZOS)
+        canvas.paste(top, (0, 0))
+    canvas.paste(photo, (0, pad))
+    if bottom_h:
+        bottom = im.crop((0, im.height - 1, im.width, im.height)).resize((width, bottom_h), Image.LANCZOS)
+        canvas.paste(bottom, (0, pad + photo.height))
+    return canvas
+
+
 def build() -> None:
     print("封面 / cover")
-    cover_src = load("23")
-    cover = finish(crop_ratio(cover_src, 9 / 16, 0.46), 1200, 84)
+    cover_src = load("2291")
+    cover = build_cover(cover_src, 390 / 844, 1200)
     save_webp(cover, "cover.webp", 84)
-    save_webp(finish(crop_ratio(cover_src, 9 / 16, 0.46), 640), "cover-640.webp", 82)
+    save_webp(finish(build_cover(cover_src, 390 / 844, 1200), 640), "cover-640.webp", 82)
 
     print("轮播 / carousel")
     carousel = [
-        ("21", 0.50),
-        ("03", 0.06),
-        ("19", 0.50),
-        ("02", 0.18),
-        ("20", 0.50),
+        ("2277", 0.50),
+        ("2287", 0.50),
+        ("2385", 0.50),
+        ("2415", 0.50),
+        ("2440", 0.50),
     ]
     for i, (key, ay) in enumerate(carousel, 1):
         im = finish(crop_ratio(load(key), 4 / 3, ay), 1200, 82)
@@ -118,21 +142,21 @@ def build() -> None:
     print("照片墙 / story")
     # (key, 版式, anchor_y)
     story = [
-        ("22", "wide", 0.50),
-        ("07", "tall", 0.45),
-        ("15", "tall", 0.50),
-        ("06", "wide", 0.50),
-        ("09", "tall", 0.42),
-        ("10", "tall", 0.40),
-        ("08", "wide", 0.42),
-        ("17", "tall", 0.50),
-        ("18", "tall", 0.42),
-        ("05", "tall", 0.45),
-        ("11", "tall", 0.45),
-        ("12", "tall", 0.50),
-        ("13", "tall", 0.42),
-        ("14", "tall", 0.45),
-        ("04", "tall", 0.40),
+        ("2479", "wide", 0.50),
+        ("2202", "tall", 0.30),
+        ("2216", "tall", 0.30),
+        ("2281", "wide", 0.50),
+        ("2282", "tall", 0.30),
+        ("2294", "tall", 0.30),
+        ("2299", "wide", 0.10),
+        ("2298", "tall", 0.28),
+        ("2315", "tall", 0.25),
+        ("2316", "tall", 0.25),
+        ("2234", "tall", 0.30),
+        ("2237", "tall", 0.20),
+        ("2366", "tall", 0.25),
+        ("2413", "tall", 0.25),
+        ("2438", "tall", 0.20),
     ]
     for i, (key, kind, ay) in enumerate(story, 1):
         ratio = 3 / 2 if kind == "wide" else 3 / 4
@@ -141,16 +165,20 @@ def build() -> None:
         save_webp(im, f"story-{i:02d}.webp", 80)
 
     print("头像 / avatars")
-    groom = load("13")
-    groom_sq = crop_square_at(groom, 0.43, 0.50, 0.48)
+    groom = load("2387")
+    groom_sq = crop_square_at(groom, 0.40, 0.22, 0.45)
     save_webp(finish(groom_sq, 400, 84), "avatar-groom.webp", 84)
 
-    bride = load("05")
-    bride_sq = crop_square_at(bride, 0.367, 0.376, 0.46)
+    bride = load("2265")
+    bride_sq = crop_square_at(bride, 0.47, 0.23, 0.45)
     save_webp(finish(bride_sq, 400, 84), "avatar-bride.webp", 84)
 
+    print("出行攻略 / travel")
+    travel = finish(load("travel"), 1460, 86)
+    save_webp(travel, "travel-guide.webp", 86)
+
     print("OG 分享图 / open graph")
-    build_og(load("23"))
+    build_og(load("2291"))
 
     print("favicon")
     build_favicon()
@@ -174,7 +202,7 @@ def build_og(cover_src: Image.Image) -> None:
     """左侧纸面文字 + 右侧照片的分栏分享卡，避免文字压脸。"""
     W, H = 1200, 630
     canvas = Image.new("RGB", (W, H), "#F8F6F1")
-    photo = crop_ratio(cover_src, 600 / 630, 0.46).resize((600, 630), Image.LANCZOS)
+    photo = crop_ratio(cover_src, 600 / 630, 0.25).resize((600, 630), Image.LANCZOS)
     photo = ImageEnhance.Brightness(photo).enhance(0.95)
     canvas.paste(photo, (600, 0))
 
@@ -199,7 +227,7 @@ def build_og(cover_src: Image.Image) -> None:
     d.text((74, 246), "我们的婚礼", font=font(sans, 62, 5), fill=ink)
     d.line([(78, 356), (198, 356)], fill="#E89C3C", width=3)
     d.text((76, 392), "2027.01.23  ·  12:00", font=font(serif, 28), fill=ink)
-    d.text((78, 446), "中国 · 湖北 · 武穴", font=font(sans, 22, 2), fill=ink2)
+    d.text((78, 446), "湖北省黄冈市武穴市下埒", font=font(sans, 22, 2), fill=ink2)
     d.text((78, 528), "新郎  &  新娘", font=font(sans, 26, 5), fill=ink)
     d.text((78, 580), "MADE WITH LOVE · 2027", font=font(serif, 9), fill="#948B7C")
 

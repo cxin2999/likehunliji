@@ -969,7 +969,7 @@
   function shareInvitation() {
     var data = {
       title: doc.title,
-      text: '我们要结婚了。2027 年 1 月 23 日，在武穴，等你来。',
+      text: '我们要结婚了。2027 年 1 月 23 日，在武穴市下埒，等你来。',
       url: location.href.split('#')[0]
     };
 
