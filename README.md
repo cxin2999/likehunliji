@@ -102,7 +102,7 @@ python3 -m http.server 8000
 婚礼地点显示「下埒」，下方嵌入两张高德地图 iframe：**男方地址（下埒）** 与 **女方地址（庙下孔家）**。修改地址时，在 `index.html` 的 `.venue__maps` 里替换两份 iframe 的 `src`，并同步 `.map-embed__label` 和「在高德地图中打开」链接：
 
 - 男方：`https://www.amap.com/ssr/embed/place?id=B02C9016NP&...`（高德 place 嵌入）
-- 女方：`https://www.amap.com/ssr/embed/search?keyword=...&...`（高德 search 嵌入）
+- 女方：`https://www.amap.com/ssr/embed/place?id=B02C9015FW&...`（高德 place 嵌入）
 
 两份 iframe 由高德生成，宽度/高度由 CSS 按 4:3 自适应；修改地点名时全局搜索 `下埒`、`庙下孔家`。封面、日历、分享图里的「下埒」不在这两个 iframe 里，需要另行同步。
 

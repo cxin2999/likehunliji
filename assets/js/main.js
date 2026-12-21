@@ -1019,4 +1019,46 @@
       window.setTimeout(unlockBody, 0);
     }
   });
+
+  /* ---------------------------------------------------------
+     12. 高德地图 iframe
+     桌面按容器宽度铺满；窄屏（<360px）保留高德原始的 600×450
+     视图再等比缩放，避免高德移动端断点把地图压成一条。
+     --------------------------------------------------------- */
+  var mapFrames = $$('.map-embed__frame');
+
+  function fitMapEmbeds() {
+    mapFrames.forEach(function (frame) {
+      var iframe = frame.querySelector('iframe');
+      if (!iframe) return;
+      var width = frame.clientWidth;
+      if (width && width < 360) {
+        iframe.style.width = '600px';
+        iframe.style.height = '450px';
+        iframe.style.position = 'absolute';
+        iframe.style.top = '0';
+        iframe.style.left = '0';
+        iframe.style.transformOrigin = 'top left';
+        iframe.style.transform = 'scale(' + (width / 600) + ')';
+      } else {
+        iframe.style.width = '';
+        iframe.style.height = '';
+        iframe.style.position = '';
+        iframe.style.top = '';
+        iframe.style.left = '';
+        iframe.style.transformOrigin = '';
+        iframe.style.transform = '';
+      }
+    });
+  }
+
+  if (mapFrames.length) {
+    fitMapEmbeds();
+    window.addEventListener('resize', fitMapEmbeds);
+    window.addEventListener('load', fitMapEmbeds);
+    if ('ResizeObserver' in window) {
+      var mapResizeObserver = new ResizeObserver(fitMapEmbeds);
+      mapFrames.forEach(function (frame) { mapResizeObserver.observe(frame); });
+    }
+  }
 }());
