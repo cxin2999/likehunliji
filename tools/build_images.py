@@ -23,6 +23,12 @@ SRC = ROOT / "myPhotos"
 OUT = ROOT / "assets" / "images"
 OUT.mkdir(parents=True, exist_ok=True)
 
+# 封面在 9:16 画幅内相对 2:3 原图的放大倍数（1.0 = 整张原图，1.15 = 放大 15%）
+COVER_ZOOM = 1.2
+
+# 封面照片相对画幅向右平移的比例（0.03 = 右移 3%），用于让人物居中
+COVER_SHIFT_X = 0.075
+
 SRGB = ImageCms.createProfile("sRGB")
 
 # 文件名 -> 源文件（wedding 目录编号 + 出行攻略）
@@ -102,10 +108,17 @@ def save_webp(im: Image.Image, name: str, quality: int = 82) -> None:
     print(f"  {path.relative_to(ROOT)}  {path.stat().st_size / 1024:.0f} KB  {im.width}x{im.height}")
 
 
-def build_cover(im: Image.Image, ratio: float, width: int) -> Image.Image:
-    """整宽保留 2:3 原图，上下用影棚背景的边缘像素补齐到封面画幅，避免裁掉两侧的手。"""
-    photo = finish(im, width, 84)
+def build_cover(im: Image.Image, ratio: float, width: int, zoom: float = 1.0, shift_x: float = 0.0) -> Image.Image:
+    """在封面画幅内放大原图；上下用影棚背景边缘像素补齐，避免裁掉两侧的手。"""
+    scaled_w = round(width * zoom)
+    photo = finish(im, scaled_w, 84)
+    left = (photo.width - width) // 2 - round(width * shift_x)
+    left = max(0, min(left, photo.width - width))
+    photo = photo.crop((left, 0, left + width, photo.height))
     target_h = round(width / ratio)
+    if photo.height > target_h:
+        top = (photo.height - target_h) // 2
+        photo = photo.crop((0, top, width, top + target_h))
     pad = max(0, (target_h - photo.height) // 2)
     bottom_h = max(0, target_h - pad - photo.height)
     canvas = Image.new("RGB", (width, target_h), "#ECECEC")
@@ -123,9 +136,9 @@ def build_cover(im: Image.Image, ratio: float, width: int) -> Image.Image:
 def build() -> None:
     print("封面 / cover")
     cover_src = load("2291")
-    cover = build_cover(cover_src, 390 / 844, 1200)
+    cover = build_cover(cover_src, 55 / 96, 1200, COVER_ZOOM, COVER_SHIFT_X)
     save_webp(cover, "cover.webp", 84)
-    save_webp(finish(build_cover(cover_src, 390 / 844, 1200), 640), "cover-640.webp", 82)
+    save_webp(finish(build_cover(cover_src, 55 / 96, 1200, COVER_ZOOM, COVER_SHIFT_X), 640), "cover-640.webp", 82)
 
     print("轮播 / carousel")
     carousel = [
@@ -149,7 +162,7 @@ def build() -> None:
         ("2282", "tall", 0.30),
         ("2294", "tall", 0.30),
         ("2299", "wide", 0.10),
-        ("2298", "tall", 0.28),
+        ("2291", "tall", 0.28),
         ("2315", "tall", 0.25),
         ("2316", "tall", 0.25),
         ("2234", "tall", 0.30),

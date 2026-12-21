@@ -57,7 +57,7 @@
           <img src="assets/images/cover.webp"
                srcset="assets/images/cover-640.webp 640w, assets/images/cover.webp 1200w"
                sizes="(max-width: 520px) 100vw, 430px"
-               width="1200" height="2597"
+               width="1200" height="2095"
                alt="新郎穿黑色西装挥手、新娘穿白色婚纱手扶头纱，在影棚里合影"
                fetchpriority="high" decoding="async">
         </div>
@@ -208,116 +208,32 @@
         <div class="container">
           <h2 class="slash-title" id="venue-title" data-reveal><i>/</i>婚礼地点<i>/</i></h2>
 
-          <div class="map-frame" data-reveal>
-            <span class="map-frame__offset" aria-hidden="true"></span>
-            <div class="map-frame__inner">
-              <svg viewBox="0 0 640 440" role="img" aria-label="武穴市下埒手绘地图示意">
-                <rect width="640" height="440" fill="#EFEAE1"/>
-
-                <!-- 街区 -->
-                <g fill="#E6DFD2" stroke="#DBD2C2" stroke-width=".8">
-                  <rect x="26" y="30" width="92" height="54" rx="3"/>
-                  <rect x="132" y="30" width="120" height="54" rx="3"/>
-                  <rect x="266" y="30" width="72" height="54" rx="3"/>
-                  <rect x="352" y="30" width="98" height="54" rx="3"/>
-                  <rect x="26" y="98" width="60" height="70" rx="3"/>
-                  <rect x="100" y="98" width="106" height="70" rx="3"/>
-                  <rect x="220" y="98" width="94" height="34" rx="3"/>
-                  <rect x="220" y="146" width="94" height="22" rx="3"/>
-                  <rect x="328" y="98" width="76" height="70" rx="3"/>
-                  <rect x="26" y="182" width="76" height="62" rx="3"/>
-                  <rect x="116" y="182" width="120" height="62" rx="3"/>
-                  <rect x="250" y="182" width="82" height="62" rx="3"/>
-                  <rect x="346" y="182" width="110" height="62" rx="3"/>
-                  <rect x="470" y="30" width="142" height="60" rx="3"/>
-                  <rect x="470" y="104" width="142" height="64" rx="3"/>
-                  <rect x="470" y="182" width="142" height="62" rx="3"/>
-                  <rect x="26" y="258" width="80" height="26" rx="3"/>
-                  <rect x="120" y="258" width="112" height="26" rx="3"/>
-                  <rect x="246" y="258" width="90" height="26" rx="3"/>
-                </g>
-
-                <!-- 公园 -->
-                <rect x="500" y="262" width="116" height="48" rx="18" fill="#E4EADF"/>
-                <g fill="#CFDCC8">
-                  <circle cx="522" cy="286" r="6"/>
-                  <circle cx="548" cy="276" r="4.5"/>
-                  <circle cx="574" cy="290" r="5.5"/>
-                  <circle cx="596" cy="278" r="4"/>
-                </g>
-
-                <!-- 长江 -->
-                <path d="M-10 312C90 286 190 330 300 312S500 268 660 292V450H-10Z" fill="#D8E4E5"/>
-                <path d="M-10 312C90 286 190 330 300 312S500 268 660 292" fill="none" stroke="#C4D8DA" stroke-width="1.6"/>
-                <path d="M-10 345C100 322 200 362 320 342S520 300 660 322" fill="none" stroke="#E3EEEE" stroke-width="1" opacity=".8"/>
-                <text x="34" y="378" fill="#6E9299" font-family="PingFang SC, sans-serif" font-size="9" letter-spacing="5">长 江 · YANGTZE RIVER</text>
-
-                <!-- 道路 -->
-                <g stroke="#FAF7F1" stroke-width="13" stroke-linecap="round" fill="none">
-                  <path d="M-10 130H650"/>
-                  <path d="M262 -10V310"/>
-                  <path d="M-10 226H440V450"/>
-                  <path d="M452 -10V290"/>
-                </g>
-                <g stroke="#DCD3C3" stroke-width="1" fill="none" opacity=".9">
-                  <path d="M-10 130H650"/>
-                  <path d="M262 -10V310"/>
-                  <path d="M-10 226H440V450"/>
-                  <path d="M452 -10V290"/>
-                </g>
-                <g stroke="#E9E2D5" stroke-width="3" fill="none">
-                  <path d="M-10 76H650"/>
-                  <path d="M182 -10V310"/>
-                  <path d="M340 -10V300"/>
-                  <path d="M-10 178H640"/>
-                  <path d="M-10 274H500"/>
-                </g>
-
-                <!-- 桥 -->
-                <g stroke="#BFC9C7" stroke-width="2" fill="none">
-                  <path d="M180 300L210 292M180 306L210 298"/>
-                  <path d="M520 286L550 280M520 292L550 286"/>
-                </g>
-
-                <!-- 导航路线 -->
-                <path d="M78 408H252V336H392V242" fill="none" stroke="#E89C3C" stroke-width="2.6"
-                      stroke-linecap="round" stroke-dasharray="1 9"/>
-                <circle cx="78" cy="408" r="3.4" fill="#E89C3C"/>
-
-                <!-- 定位图钉 -->
-                <g class="map-pin" transform="translate(392 214)">
-                  <circle class="map-pin__pulse" r="30" fill="#E89C3C" opacity=".16"/>
-                  <path d="M0-31c-15 0-27 12-27 27 0 20.5 27 45 27 45s27-24.5 27-45C27-19 15-31 0-31z" fill="#E89C3C"/>
-                  <circle cy="-4" r="8.5" fill="#FFFDF9"/>
-                </g>
-
-                <text x="410" y="192" fill="#6C6353" font-family="PingFang SC, sans-serif" font-size="13" letter-spacing="2">下埒</text>
-                <text x="488" y="420" fill="#2F2B25" opacity=".09" font-family="Bodoni Moda, serif" font-size="34" letter-spacing="8">WUXUE</text>
-                <text x="24" y="424" fill="#A79C8B" font-family="PingFang SC, sans-serif" font-size="8" letter-spacing="2">手绘示意 · NOT TO SCALE</text>
-
-                <!-- 指北针 -->
-                <g transform="translate(600 44)" stroke="#8C8272" fill="none" stroke-width="1">
-                  <circle r="12"/>
-                  <path d="M0-8l3.4 8L0 6.6-3.4 0z" fill="#8C8272" stroke="none"/>
-                  <text y="-17" text-anchor="middle" fill="#8C8272" font-size="7" font-family="Bodoni Moda, serif" stroke="none">N</text>
-                </g>
-              </svg>
-              <span class="map-frame__tag">HUBEI · WUXUE</span>
-            </div>
-          </div>
-
           <div class="venue__info" data-reveal>
             <p class="venue__en">THE PLACE</p>
             <h3 class="venue__name">下埒</h3>
             <p class="venue__addr">湖北省 · 黄冈市 · 武穴市</p>
-            <p class="venue__note">长江边的小城，风很轻，日子很慢。<br>具体的厅位与路线，婚期临近时再告诉大家。</p>
-            <a class="btn" href="https://uri.amap.com/search?keyword=%E6%AD%A6%E7%A9%B4%E5%B8%82%E4%B8%8B%E5%9F%92&amp;city=%E9%BB%84%E5%86%88%E5%B8%82&amp;view=map&amp;src=wedding-invitation&amp;coordinate=gaode&amp;callnative=1"
-               target="_blank" rel="noopener noreferrer">
-              在高德地图中查看
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </a>
-            <p class="venue__tip">地图为手绘示意 · 导航以高德为准</p>
+            <p class="venue__note">长江边的小城，风很轻，日子很慢。<br>男方地址为婚礼地点，女方地址为新娘家。<br>具体的厅位与路线，婚期临近时再告诉大家。</p>
           </div>
+
+          <div class="venue__maps">
+            <figure class="map-embed" data-reveal>
+              <figcaption class="map-embed__label"><span>男方地址</span><b>下埒</b></figcaption>
+              <div class="map-embed__frame">
+                <iframe src="https://www.amap.com/ssr/embed/place?id=B02C9016NP&amp;name=%E4%B8%8B%E5%9F%92&amp;lng=115.804737&amp;lat=30.057395&amp;address=%E6%AD%A6%E7%A9%B4%E5%B8%82&amp;zoom=16&amp;source=poi_detail&amp;platform=pc" width="600" height="450" style="border:0" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="男方地址：武穴市下埒（高德地图）"></iframe>
+              </div>
+              <a class="text-link" href="https://www.amap.com/place/B02C9016NP" target="_blank" rel="noopener noreferrer">在高德地图中打开 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            </figure>
+
+            <figure class="map-embed" data-reveal>
+              <figcaption class="map-embed__label"><span>女方地址</span><b>庙下孔家</b></figcaption>
+              <div class="map-embed__frame">
+                <iframe src="https://www.amap.com/ssr/embed/search?keyword=%E6%B9%96%E5%8C%97%E7%9C%81%E6%AD%A6%E7%A9%B4%E5%B8%82%E5%BA%99%E4%B8%8B%E5%AD%94%E5%AE%B6&amp;lng=115.804227&amp;lat=30.057395&amp;city=421100&amp;geoobj=115.801223%7C30.055354%7C115.808948%7C30.059575&amp;zoom=18&amp;source=search&amp;platform=pc" width="600" height="450" style="border:0" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="女方地址：湖北省武穴市庙下孔家（高德地图）"></iframe>
+              </div>
+              <a class="text-link" href="https://www.amap.com/search?query=%E6%B9%96%E5%8C%97%E7%9C%81%E6%AD%A6%E7%A9%B4%E5%B8%82%E5%BA%99%E4%B8%8B%E5%AD%94%E5%AE%B6" target="_blank" rel="noopener noreferrer">在高德地图中打开 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            </figure>
+          </div>
+
+          <p class="venue__tip">地图为高德地图嵌入 · 以实际导航为准</p>
         </div>
       </section>
 
@@ -402,7 +318,7 @@
             <img src="assets/images/story-07.webp" width="1000" height="667" alt="新郎与新娘在影棚里亲吻" loading="lazy" decoding="async">
           </button>
           <button class="mosaic__item" type="button" data-photo="7">
-            <img src="assets/images/story-08.webp" width="720" height="960" alt="新郎与新娘穿着婚礼礼服，在影棚里挥手" loading="lazy" decoding="async">
+            <img src="assets/images/story-08.webp" width="720" height="960" alt="新郎穿黑色西装挥手、新娘穿白色婚纱手扶头纱，在影棚里合影" loading="lazy" decoding="async">
           </button>
           <button class="mosaic__item" type="button" data-photo="8">
             <img src="assets/images/story-09.webp" width="720" height="960" alt="新郎与新娘在花艺拱门下举行仪式" loading="lazy" decoding="async">
@@ -515,7 +431,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
         <a class="sheet__item" href="#venue" data-close-sheet>
-          <span><b>婚礼地点</b><small>湖北省 · 黄冈市 · 武穴市下埒</small></span>
+          <span><b>婚礼地点</b><small>男方下埒 · 女方庙下孔家</small></span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
         <a class="sheet__item" href="#travel" data-close-sheet>

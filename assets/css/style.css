@@ -217,9 +217,9 @@ body.is-locked { overflow: hidden; }
    ========================================================= */
 .cover {
   position: relative;
-  height: 100vh;
-  height: 100svh;
-  min-height: 520px;
+  aspect-ratio: 55 / 96;
+  width: 100%;
+  height: auto;
   overflow: hidden;
   background: var(--paper);
   color: var(--ink);
@@ -251,12 +251,12 @@ body.is-locked { overflow: hidden; }
       rgba(248, 246, 241, 0.70) 2.5%,
       rgba(248, 246, 241, 0.30) 5%,
       rgba(248, 246, 241, 0.00) 7%,
-      rgba(248, 246, 241, 0.00) 44%,
-      rgba(248, 246, 241, 0.30) 50%,
-      rgba(248, 246, 241, 0.55) 56%,
-      rgba(248, 246, 241, 0.72) 62%,
-      rgba(248, 246, 241, 0.82) 70%,
-      rgba(248, 246, 241, 0.90) 80%,
+      rgba(248, 246, 241, 0.00) 40%,
+      rgba(248, 246, 241, 0.45) 46%,
+      rgba(248, 246, 241, 0.70) 52%,
+      rgba(248, 246, 241, 0.82) 58%,
+      rgba(248, 246, 241, 0.90) 66%,
+      rgba(248, 246, 241, 0.94) 80%,
       rgba(248, 246, 241, 0.97) 100%);
 }
 
@@ -291,7 +291,7 @@ body.is-locked { overflow: hidden; }
 .cover__title {
   position: absolute;
   top: auto;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 226px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 194px);
   left: var(--pad);
   right: var(--pad);
   font-family: var(--font-hand);
@@ -314,7 +314,7 @@ body.is-locked { overflow: hidden; }
   position: absolute;
   left: 0;
   right: 0;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 82px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 68px);
   padding: 0 24px;
   text-align: center;
   text-shadow: none;
@@ -325,8 +325,8 @@ body.is-locked { overflow: hidden; }
   content: "";
   display: block;
   width: 1px;
-  height: 28px;
-  margin: 0 auto 15px;
+  height: 18px;
+  margin: 0 auto 11px;
   background: linear-gradient(180deg, rgba(154, 100, 32, 0), rgba(154, 100, 32, 0.5));
 }
 
@@ -361,7 +361,7 @@ body.is-locked { overflow: hidden; }
 .cover__date {
   margin-top: 5px;
   font-family: var(--font-serif);
-  font-size: 27px;
+  font-size: 24px;
   font-weight: 400;
   letter-spacing: 0.16em;
   line-height: 1.2;
@@ -727,56 +727,56 @@ body.is-locked { overflow: hidden; }
    ========================================================= */
 .venue { padding: 100px 0 104px; }
 
-.map-frame {
-  position: relative;
-  margin-bottom: 44px;
+.venue__info { text-align: center; }
+
+.venue__maps {
+  display: grid;
+  gap: 26px;
+  margin-top: 30px;
 }
 
-.map-frame__offset {
-  position: absolute;
-  inset: 0;
-  transform: translate(-10px, 10px);
-  background: var(--orange);
-  border-radius: 2px;
+.map-embed { margin: 0; text-align: center; }
+
+.map-embed__label {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 9px;
+  letter-spacing: 0.26em;
+  text-indent: 0.26em;
+  color: var(--ink-3);
 }
 
-.map-frame__inner {
+.map-embed__label span { color: var(--gold); }
+
+.map-embed__label b {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-indent: 0.18em;
+  color: var(--ink);
+}
+
+.map-embed__frame {
   position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
   background: var(--paper-soft);
   border: 1px solid rgba(47, 43, 37, 0.1);
-  overflow: hidden;
+  box-shadow: 0 18px 42px rgba(40, 30, 18, 0.08);
 }
 
-.map-frame__inner svg { width: 100%; height: auto; }
-
-.map-frame__tag {
+.map-embed__frame iframe {
   position: absolute;
-  top: 12px;
-  left: 12px;
-  padding: 4px 8px;
-  background: rgba(248, 246, 241, 0.86);
-  border: 1px solid rgba(47, 43, 37, 0.08);
-  font-family: var(--font-serif);
-  font-size: 7px;
-  letter-spacing: 0.28em;
-  color: var(--gold);
-  text-indent: 0.28em;
-  backdrop-filter: blur(4px);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
 }
 
-.map-pin__pulse {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: pinPulse 3s ease-out infinite;
-}
 
-@keyframes pinPulse {
-  0% { transform: scale(0.45); opacity: 0.35; }
-  70% { transform: scale(1.15); opacity: 0; }
-  100% { transform: scale(1.15); opacity: 0; }
-}
-
-.venue__info { text-align: center; }
 
 .venue__en {
   font-family: var(--font-serif);
@@ -1879,16 +1879,6 @@ body.is-locked { overflow: hidden; }
   .intro__lead { font-size: 28px; }
   .closing__quote { font-size: 28px; }
   .lightbox__figure { padding: 56px 4px 24px; }
-}
-
-@media (max-height: 700px) {
-  .cover__title {
-    font-size: clamp(36px, 11vw, 46px);
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 194px);
-  }
-  .cover__foot { bottom: calc(env(safe-area-inset-bottom, 0px) + 68px); }
-  .cover__foot::before { height: 18px; margin-bottom: 11px; }
-  .cover__date { font-size: 24px; }
 }
 
 /* =========================================================
