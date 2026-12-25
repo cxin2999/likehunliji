@@ -1,6 +1,6 @@
 /* =========================================================
    婚礼邀请函 · 单页
-   纸感素底 / 暖橙金 / 手写温度 / 细衬线仪式感
+   纸感素底 / 暖红点缀 / 手写温度 / 细衬线仪式感
    ========================================================= */
 
 /* ---------- 设计变量 ---------- */
@@ -12,9 +12,9 @@
   --ink-2: #5C564C;
   --ink-3: #746C5E;
   --line: rgba(47, 43, 37, 0.13);
-  --orange: #E89C3C;
-  --gold: #9A6420;
-  --gold-soft: #A8752F;
+  --orange: #D45D66;
+  --gold: #8F2E3B;
+  --gold-soft: #AB4852;
   --white: #FFFDF9;
 
   --col: 430px;
@@ -321,11 +321,10 @@ body.is-locked { overflow: hidden; }
   line-height: 1;
   letter-spacing: 0;
   text-indent: 0;
-  color: #F3CE96;
+  color: var(--gold);
 }
 
 .cover__names .amp {
-  color: var(--gold-soft);
   transform: translateY(-1px);
 }
 
@@ -674,7 +673,8 @@ body.is-locked { overflow: hidden; }
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 760 / 480;
+  aspect-ratio: 760 / 300;
+  object-fit: cover;
   background: var(--paper-soft);
 }
 
@@ -683,14 +683,15 @@ body.is-locked { overflow: hidden; }
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 12px 14px;
+  padding: 6px 12px;
+  line-height: 1.2;
 }
 
 .venue-map__details small,
 .venue-map__details strong { display: block; }
 
 .venue-map__details small {
-  margin-bottom: 3px;
+  margin-bottom: 1px;
   color: var(--ink-3);
   font-size: var(--type-label);
 }
