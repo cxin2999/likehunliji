@@ -153,38 +153,29 @@ def build() -> None:
         save_webp(im, f"carousel-{i}.webp", 82)
 
     print("照片墙 / story")
-    # (key, 版式, anchor_y)
+    # (输出编号, key, 版式, anchor_y)，照片移出后保留其余照片的文件名
     story = [
-        ("2479", "wide", 0.50),
-        ("2202", "tall", 0.30),
-        ("2216", "tall", 0.30),
-        ("2281", "wide", 0.50),
-        ("2282", "tall", 0.30),
-        ("2294", "tall", 0.30),
-        ("2299", "wide", 0.10),
-        ("2291", "tall", 0.28),
-        ("2315", "tall", 0.25),
-        ("2316", "tall", 0.25),
-        ("2234", "tall", 0.30),
-        ("2237", "tall", 0.20),
-        ("2366", "tall", 0.25),
-        ("2413", "tall", 0.25),
-        ("2438", "tall", 0.20),
+        (2, "2202", "tall", 0.30),
+        (3, "2216", "tall", 0.30),
+        (4, "2281", "wide", 0.50),
+        (5, "2282", "tall", 0.30),
+        (6, "2294", "tall", 0.30),
+        (8, "2291", "tall", 0.28),
+        (9, "2315", "tall", 0.25),
+        (10, "2316", "tall", 0.25),
+        (11, "2234", "tall", 0.30),
+        (12, "2237", "tall", 0.20),
+        (13, "2366", "tall", 0.25),
+        (14, "2413", "tall", 0.25),
+        (15, "2438", "tall", 0.20),
     ]
-    for i, (key, kind, ay) in enumerate(story, 1):
+    for i, key, kind, ay in story:
         ratio = 3 / 2 if kind == "wide" else 3 / 4
         width = 1000 if kind == "wide" else 720
         im = finish(crop_ratio(load(key), ratio, ay), width, 80)
         save_webp(im, f"story-{i:02d}.webp", 80)
 
-    print("头像 / avatars")
-    groom = load("2387")
-    groom_sq = crop_square_at(groom, 0.40, 0.22, 0.45)
-    save_webp(finish(groom_sq, 400, 84), "avatar-groom.webp", 84)
-
-    bride = load("2265")
-    bride_sq = crop_square_at(bride, 0.47, 0.23, 0.45)
-    save_webp(finish(bride_sq, 400, 84), "avatar-bride.webp", 84)
+    build_feature_photos()
 
     print("出行攻略 / travel")
     travel = finish(load("travel"), 1460, 86)
@@ -192,6 +183,7 @@ def build() -> None:
 
     print("OG 分享图 / open graph")
     build_og(load("2291"))
+    build_share_thumbnail()
 
     print("favicon")
     build_favicon()
@@ -200,15 +192,27 @@ def build() -> None:
     print(f"\n图片总体积：{total / 1024 / 1024:.2f} MB")
 
 
-def crop_square_at(im: Image.Image, cx: float, cy: float, size: float) -> Image.Image:
-    """以相对坐标为中心裁正方形，size 为相对短边的比例。"""
-    w, h = im.size
-    side = int(min(w, h) * size)
-    left = int(w * cx - side / 2)
-    top = int(h * cy - side / 2)
-    left = max(0, min(left, w - side))
-    top = max(0, min(top, h - side))
-    return im.crop((left, top, left + side, top + side))
+def build_feature_photos() -> None:
+    print("日历与新人介绍 / calendar and portraits")
+    for key, name, width in (
+        ("2299", "time-wedding.webp", 800),
+        ("2387", "portrait-groom.webp", 480),
+        ("2265", "portrait-bride.webp", 480),
+    ):
+        photo = crop_ratio(load(key), 2 / 3)
+        save_webp(finish(photo, width), name, 84)
+
+
+def build_share_thumbnail() -> None:
+    """方形卡片缩略图，突出两位新人的面部和花束。"""
+    square = crop_ratio(load("2277"), 1)
+    side = round(square.width * 0.82)
+    left = (square.width - side) // 2
+    top = round((square.height - side) * 0.16)
+    thumbnail = finish(square.crop((left, top, left + side, top + side)), 480)
+    path = OUT / "share-couple.jpg"
+    thumbnail.save(path, "JPEG", quality=88, optimize=True)
+    print(f"  {path.relative_to(ROOT)}  {path.stat().st_size / 1024:.0f} KB  480x480")
 
 
 def build_og(cover_src: Image.Image) -> None:
@@ -241,7 +245,7 @@ def build_og(cover_src: Image.Image) -> None:
     d.line([(78, 356), (198, 356)], fill="#E89C3C", width=3)
     d.text((76, 392), "2027.01.23  ·  12:00", font=font(serif, 28), fill=ink)
     d.text((78, 446), "湖北省黄冈市武穴市下埒", font=font(sans, 22, 2), fill=ink2)
-    d.text((78, 528), "新郎  &  新娘", font=font(sans, 26, 5), fill=ink)
+    d.text((78, 528), "陈鑫  &  孔露", font=font(sans, 26, 5), fill=ink)
     d.text((78, 580), "MADE WITH LOVE · 2027", font=font(serif, 9), fill="#948B7C")
 
     canvas.save(OUT / "og-cover.jpg", "JPEG", quality=89, optimize=True, progressive=True)

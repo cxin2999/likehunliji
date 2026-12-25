@@ -118,6 +118,7 @@
      2. 滚动入场
      --------------------------------------------------------- */
   var revealTargets = $$('[data-reveal]');
+  var calendarStage = $('[data-reveal="in-view"]');
 
   $$('.mosaic__item').forEach(function (el, i) {
     el.setAttribute('data-reveal', '');
@@ -128,6 +129,9 @@
   if (reduceMotion || !('IntersectionObserver' in window)) {
     revealTargets.forEach(function (el) { el.classList.add('is-in'); });
   } else {
+    // 日历照片单独检查位置，避免通用入场与补扫提前触发。
+    revealTargets = revealTargets.filter(function (el) { return el !== calendarStage; });
+
     var revealObserver = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
@@ -138,6 +142,14 @@
 
     revealTargets.forEach(function (el) { revealObserver.observe(el); });
 
+    var revealCalendarPhoto = function () {
+      if (!calendarStage || calendarStage.classList.contains('is-in')) return;
+      var rect = calendarStage.getBoundingClientRect();
+      if (rect.top <= window.innerHeight * 0.6 && rect.bottom > 0) {
+        calendarStage.classList.add('is-in');
+      }
+    };
+
     /* 快速滑动 / 锚点跳转时 IO 可能漏掉元素：滚动停下后补一次扫描 */
     var sweepTimer = null;
 
@@ -145,78 +157,60 @@
       revealTargets.forEach(function (el) {
         if (el.classList.contains('is-in')) return;
         var rect = el.getBoundingClientRect();
-        if (rect.bottom < 0 || rect.top < window.innerHeight * 0.96) {
+        if (rect.top < window.innerHeight * 0.96) {
           el.classList.add('is-in');
         }
       });
     };
 
     window.addEventListener('scroll', function () {
+      revealCalendarPhoto();
       window.clearTimeout(sweepTimer);
       sweepTimer = window.setTimeout(revealSweep, 140);
     }, { passive: true });
 
+    window.addEventListener('resize', revealCalendarPhoto);
     window.addEventListener('load', function () {
+      revealCalendarPhoto();
       window.setTimeout(revealSweep, 300);
     }, { once: true });
   }
 
-  /* ---------------------------------------------------------
-     3. 倒计时
-     --------------------------------------------------------- */
+  /* 婚礼倒计时与页面显示的午宴时间共用同一个日期。 */
   var countdown = $('[data-countdown]');
+  var weddingStart = $('[data-wedding-start]');
+  var startsAt = weddingStart ? Date.parse(weddingStart.getAttribute('datetime')) : NaN;
 
-  if (countdown) {
-    var target = Date.parse(countdown.getAttribute('data-target'));
-    var units = {
-      days: $('[data-unit="days"]', countdown),
-      hours: $('[data-unit="hours"]', countdown),
-      minutes: $('[data-unit="minutes"]', countdown),
-      seconds: $('[data-unit="seconds"]', countdown)
-    };
-    var hint = $('.time__hint');
-    var finished = false;
+  if (countdown && isFinite(startsAt)) {
+    var countdownLabel = $('[data-countdown-label]', countdown);
+    var countdownDays = $('[data-unit="days"]', countdown);
+    var countdownHours = $('[data-unit="hours"]', countdown);
+    var countdownMinutes = $('[data-unit="minutes"]', countdown);
+    var countdownSeconds = $('[data-unit="seconds"]', countdown);
 
-    var renderCountdown = function () {
-      var diff = target - Date.now();
+    var updateCountdown = function () {
+      var remaining = Math.max(0, Math.ceil((startsAt - Date.now()) / 1000));
+      countdownDays.textContent = pad(Math.floor(remaining / 86400));
+      countdownHours.textContent = pad(Math.floor(remaining / 3600) % 24);
+      countdownMinutes.textContent = pad(Math.floor(remaining / 60) % 60);
+      countdownSeconds.textContent = pad(remaining % 60);
 
-      if (!isFinite(diff) || diff <= 0) {
-        Object.keys(units).forEach(function (key) {
-          if (units[key]) units[key].textContent = '00';
-        });
-        if (!finished) {
-          finished = true;
-          countdown.classList.add('is-past');
-          if (hint) hint.textContent = '礼成 · 谢谢你曾来见证';
-        }
-        return false;
+      if (remaining === 0) {
+        window.clearInterval(countdownTimer);
+        countdownLabel.textContent = '礼成 · 谢谢你曾来见证';
       }
-
-      var days = Math.floor(diff / 86400000);
-      var hours = Math.floor((diff % 86400000) / 3600000);
-      var minutes = Math.floor((diff % 3600000) / 60000);
-      var seconds = Math.floor((diff % 60000) / 1000);
-
-      units.days.textContent = String(days).padStart(2, '0');
-      units.hours.textContent = pad(hours);
-      units.minutes.textContent = pad(minutes);
-      units.seconds.textContent = pad(seconds);
-      return true;
     };
 
-    if (renderCountdown()) {
-      var cdTimer = window.setInterval(function () {
-        if (!renderCountdown()) window.clearInterval(cdTimer);
-      }, 1000);
-    }
-
+    var countdownTimer = window.setInterval(updateCountdown, 1000);
+    updateCountdown();
+    countdown.hidden = false;
     doc.addEventListener('visibilitychange', function () {
-      if (!doc.hidden) renderCountdown();
+      if (!doc.hidden) updateCountdown();
     });
   }
 
   /* ---------------------------------------------------------
-     4. 轮播
+     3. 轮播
      --------------------------------------------------------- */
   var carousel = $('[data-carousel]');
 
@@ -373,7 +367,7 @@
   }
 
   /* ---------------------------------------------------------
-     5. 背景音乐
+     4. 背景音乐
      --------------------------------------------------------- */
   var audio = $('[data-audio]');
   var musicBtn = $('[data-music]');
@@ -549,7 +543,7 @@
   }
 
   /* ---------------------------------------------------------
-     6. 右侧导航高亮 / 底部胶囊淡出
+     5. 右侧导航高亮 / 底部胶囊淡出
      --------------------------------------------------------- */
   var railItems = $$('[data-rail]');
   var railSections = railItems.map(function (item) {
@@ -601,7 +595,7 @@
   window.addEventListener('resize', syncChrome);
 
   /* ---------------------------------------------------------
-     7. 更多面板
+     6. 更多面板
      --------------------------------------------------------- */
   var sheet = $('.sheet');
   var sheetOpeners = $$('[data-sheet-open]');
@@ -660,7 +654,7 @@
   }
 
   /* ---------------------------------------------------------
-     8. 照片灯箱
+     7. 照片灯箱
      --------------------------------------------------------- */
   var lightbox = $('.lightbox');
   var lightboxImg = $('[data-lightbox-img]');
@@ -769,7 +763,7 @@
   }
 
   /* ---------------------------------------------------------
-     9. 自动下滑
+     8. 自动下滑
      无任何界面：手动滚动 / 打开面板 / 切后台暂停，
      打断结束后 2 秒自动继续，不弹提示。
      速度只改顶部 AUTO_SCROLL.speed。
@@ -933,7 +927,7 @@
   });
 
   /* ---------------------------------------------------------
-     10. 分享
+     9. 分享
      --------------------------------------------------------- */
   var shareButtons = $$('[data-share]');
 
@@ -967,8 +961,9 @@
   }
 
   function shareInvitation() {
+    var shareTitle = $('meta[property="og:title"]');
     var data = {
-      title: doc.title,
+      title: shareTitle ? shareTitle.content : doc.title,
       text: '我们要结婚了。2027 年 1 月 23 日，在武穴市下埒，等你来。',
       url: location.href.split('#')[0]
     };
@@ -992,7 +987,7 @@
   });
 
   /* ---------------------------------------------------------
-     11. 杂项
+     10. 杂项
      --------------------------------------------------------- */
   /* 面板里的锚点：先关闭，再交给浏览器跳转 */
   $$('.sheet a[href^="#"]').forEach(function (link) {
@@ -1019,47 +1014,5 @@
       window.setTimeout(unlockBody, 0);
     }
   });
-
-  /* ---------------------------------------------------------
-     12. 高德地图 iframe
-     桌面按容器宽度铺满；窄屏（<360px）保留高德原始的 600×450
-     视图再等比缩放，避免高德移动端断点把地图压成一条。
-     --------------------------------------------------------- */
-  var mapFrames = $$('.map-embed__frame');
-
-  function fitMapEmbeds() {
-    mapFrames.forEach(function (frame) {
-      var iframe = frame.querySelector('iframe');
-      if (!iframe) return;
-      var width = frame.clientWidth;
-      if (width && width < 360) {
-        iframe.style.width = '600px';
-        iframe.style.height = '450px';
-        iframe.style.position = 'absolute';
-        iframe.style.top = '0';
-        iframe.style.left = '0';
-        iframe.style.transformOrigin = 'top left';
-        iframe.style.transform = 'scale(' + (width / 600) + ')';
-      } else {
-        iframe.style.width = '';
-        iframe.style.height = '';
-        iframe.style.position = '';
-        iframe.style.top = '';
-        iframe.style.left = '';
-        iframe.style.transformOrigin = '';
-        iframe.style.transform = '';
-      }
-    });
-  }
-
-  if (mapFrames.length) {
-    fitMapEmbeds();
-    window.addEventListener('resize', fitMapEmbeds);
-    window.addEventListener('load', fitMapEmbeds);
-    if ('ResizeObserver' in window) {
-      var mapResizeObserver = new ResizeObserver(fitMapEmbeds);
-      mapFrames.forEach(function (frame) { mapResizeObserver.observe(frame); });
-    }
-  }
 
 }());
