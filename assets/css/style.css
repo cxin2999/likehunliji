@@ -203,7 +203,7 @@ body.is-locked { overflow: hidden; }
    ========================================================= */
 .cover {
   position: relative;
-  aspect-ratio: 55 / 96;
+  aspect-ratio: 1200 / 2332;
   width: 100%;
   height: auto;
   overflow: hidden;
@@ -223,7 +223,7 @@ body.is-locked { overflow: hidden; }
   height: 100%;
   object-fit: cover;
   object-position: 50% 50%;
-  transform: scale(1.045);
+  transform: scale(1.02);
   will-change: transform;
 }
 
@@ -1608,7 +1608,7 @@ body.is-locked { overflow: hidden; }
 }
 
 @keyframes coverZoom {
-  from { transform: scale(1.045); }
+  from { transform: scale(1.02); }
   to { transform: scale(1); }
 }
 

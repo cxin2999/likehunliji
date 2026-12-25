@@ -23,11 +23,10 @@ SRC = ROOT / "myPhotos"
 OUT = ROOT / "assets" / "images"
 OUT.mkdir(parents=True, exist_ok=True)
 
-# 封面在 9:16 画幅内相对 2:3 原图的放大倍数（1.0 = 整张原图，1.15 = 放大 15%）
-COVER_ZOOM = 1.2
-
-# 封面照片相对画幅向右平移的比例（0.03 = 右移 3%），用于让人物居中
-COVER_SHIFT_X = 0.075
+# 封面输出留足两侧空间，保留新人举起的双手。
+COVER_RATIO = 1200 / 2332
+COVER_ZOOM = 1.0
+COVER_SHIFT_X = 0.0
 
 SRGB = ImageCms.createProfile("sRGB")
 
@@ -119,7 +118,8 @@ def build_cover(im: Image.Image, ratio: float, width: int, zoom: float = 1.0, sh
     if photo.height > target_h:
         top = (photo.height - target_h) // 2
         photo = photo.crop((0, top, width, top + target_h))
-    pad = max(0, (target_h - photo.height) // 2)
+    # 优先延展上方影棚背景，少拉长底部的裙摆。
+    pad = round(max(0, target_h - photo.height) * 0.8)
     bottom_h = max(0, target_h - pad - photo.height)
     canvas = Image.new("RGB", (width, target_h), "#ECECEC")
 
@@ -133,13 +133,15 @@ def build_cover(im: Image.Image, ratio: float, width: int, zoom: float = 1.0, sh
     return canvas
 
 
-def build() -> None:
+def build_cover_images() -> None:
     print("封面 / cover")
-    cover_src = load("2291")
-    cover = build_cover(cover_src, 55 / 96, 1200, COVER_ZOOM, COVER_SHIFT_X)
+    cover = build_cover(load("2298"), COVER_RATIO, 1200, COVER_ZOOM, COVER_SHIFT_X)
     save_webp(cover, "cover.webp", 84)
-    save_webp(finish(build_cover(cover_src, 55 / 96, 1200, COVER_ZOOM, COVER_SHIFT_X), 640), "cover-640.webp", 82)
+    save_webp(finish(cover, 640), "cover-640.webp", 82)
 
+
+def build() -> None:
+    build_cover_images()
     print("轮播 / carousel")
     carousel = [
         ("2277", 0.50),
