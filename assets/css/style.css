@@ -202,6 +202,7 @@ body.is-locked { overflow: hidden; }
    01 封面
    ========================================================= */
 .cover {
+  --cover-foot-offset: clamp(14px, calc(42vw - 120px), 54px);
   position: relative;
   aspect-ratio: 1200 / 2332;
   width: 100%;
@@ -265,8 +266,8 @@ body.is-locked { overflow: hidden; }
 
 .cover__title {
   position: absolute;
-  top: auto;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 194px);
+  top: calc(env(safe-area-inset-top, 0px) + 39px);
+  bottom: 69%;
   left: var(--pad);
   right: var(--pad);
   margin: 0;
@@ -276,14 +277,15 @@ body.is-locked { overflow: hidden; }
 .cover__title img {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: contain;
 }
 
 .cover__foot {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 68px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--cover-foot-offset));
   padding: 0 24px;
   text-align: center;
   text-shadow: none;

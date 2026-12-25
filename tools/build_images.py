@@ -108,28 +108,22 @@ def save_webp(im: Image.Image, name: str, quality: int = 82) -> None:
 
 
 def build_cover(im: Image.Image, ratio: float, width: int, zoom: float = 1.0, shift_x: float = 0.0) -> Image.Image:
-    """在封面画幅内放大原图；上下用影棚背景边缘像素补齐，避免裁掉两侧的手。"""
+    """在上方补齐影棚背景，保留原图底部的裙摆。"""
     scaled_w = round(width * zoom)
     photo = finish(im, scaled_w, 84)
     left = (photo.width - width) // 2 - round(width * shift_x)
     left = max(0, min(left, photo.width - width))
     photo = photo.crop((left, 0, left + width, photo.height))
     target_h = round(width / ratio)
-    if photo.height > target_h:
+    if photo.height >= target_h:
         top = (photo.height - target_h) // 2
-        photo = photo.crop((0, top, width, top + target_h))
-    # 优先延展上方影棚背景，少拉长底部的裙摆。
-    pad = round(max(0, target_h - photo.height) * 0.8)
-    bottom_h = max(0, target_h - pad - photo.height)
-    canvas = Image.new("RGB", (width, target_h), "#ECECEC")
+        return photo.crop((0, top, width, top + target_h))
 
-    if pad:
-        top = im.crop((0, 0, im.width, 1)).resize((width, pad), Image.LANCZOS)
-        canvas.paste(top, (0, 0))
-    canvas.paste(photo, (0, pad))
-    if bottom_h:
-        bottom = im.crop((0, im.height - 1, im.width, im.height)).resize((width, bottom_h), Image.LANCZOS)
-        canvas.paste(bottom, (0, pad + photo.height))
+    pad_top = target_h - photo.height
+    canvas = Image.new("RGB", (width, target_h))
+    background = photo.crop((0, 0, width, 1)).resize((width, pad_top), Image.LANCZOS)
+    canvas.paste(background, (0, 0))
+    canvas.paste(photo, (0, pad_top))
     return canvas
 
 
