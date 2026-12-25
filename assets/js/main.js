@@ -21,7 +21,7 @@
     enabled: true,
     speed: 60,      // 平均速度：像素/秒（只在这里配置）
     delay: 2600,    // 封面停留：毫秒
-    resume: 2000    // 被打断后多久继续：毫秒
+    resume: 5000    // 被打断后多久继续：毫秒
   };
 
   /* 打开页面后是否尝试自动播放音乐；关闭后仍可用右上角按钮手动播放 */
@@ -633,7 +633,7 @@
     lightboxImg.src = photo.src;
     lightboxImg.alt = photo.alt;
     if (lightboxCap) {
-      lightboxCap.textContent = '照片 · ' + pad(photoIndex + 1) + ' / ' + pad(photos.length);
+      lightboxCap.textContent = '我们的故事 · ' + pad(photoIndex + 1) + ' / ' + pad(photos.length);
     }
   }
 

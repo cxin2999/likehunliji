@@ -196,7 +196,7 @@ def build_feature_photos() -> None:
     print("日历与新人介绍 / calendar and portraits")
     for key, name, width in (
         ("2299", "time-wedding.webp", 800),
-        ("2387", "portrait-groom.webp", 480),
+        ("2302", "portrait-groom.webp", 480),
         ("2265", "portrait-bride.webp", 480),
     ):
         photo = crop_ratio(load(key), 2 / 3)
