@@ -120,12 +120,6 @@
   var revealTargets = $$('[data-reveal]');
   var calendarStage = $('[data-reveal="in-view"]');
 
-  $$('.mosaic__item').forEach(function (el, i) {
-    el.setAttribute('data-reveal', '');
-    el.style.setProperty('--delay', (i % 2) * 70 + 'ms');
-    revealTargets.push(el);
-  });
-
   if (reduceMotion || !('IntersectionObserver' in window)) {
     revealTargets.forEach(function (el) { el.classList.add('is-in'); });
   } else {
@@ -213,54 +207,48 @@
      3. 轮播
      --------------------------------------------------------- */
   var carousel = $('[data-carousel]');
+  var photoButtons = $$('[data-photo-open]');
 
   if (carousel) {
     var viewport = $('.carousel__viewport', carousel);
     var slides = $$('.slide', carousel);
-    var dotsWrap = $('[data-carousel-dots]', carousel);
-    var prevBtn = $('[data-carousel-prev]', carousel);
-    var nextBtn = $('[data-carousel-next]', carousel);
+    var carouselCount = $('[data-carousel-count]', carousel);
     var current = 0;
     var autoplay = null;
     var inView = false;
     var pausedUntil = 0;
     var hovering = false;
-    var dots = [];
+
+    var preloadNear = function (index) {
+      [-1, 0, 1].forEach(function (offset) {
+        var neighbor = slides[(index + offset + slides.length) % slides.length];
+        var img = neighbor && $('img', neighbor);
+        if (img) img.loading = 'eager';
+      });
+    };
 
     var setCurrent = function (index) {
       current = index;
-      dots.forEach(function (dot, i) {
-        if (i === index) {
-          dot.setAttribute('aria-current', 'true');
-        } else {
-          dot.removeAttribute('aria-current');
-        }
+      if (carouselCount) carouselCount.textContent = (index + 1) + '/' + slides.length;
+      photoButtons.forEach(function (button, i) {
+        button.tabIndex = i === index ? 0 : -1;
       });
+      if (inView) preloadNear(index);
     };
 
     var goTo = function (index, smooth) {
       if (!slides.length) return;
       var next = (index + slides.length) % slides.length;
-      current = next;
+      var jump = Math.abs(next - current) > 1;
       viewport.scrollTo({
         left: next * viewport.clientWidth,
-        behavior: smooth === false || reduceMotion ? 'auto' : 'smooth'
+        behavior: smooth === false || reduceMotion || jump ? 'auto' : 'smooth'
       });
       setCurrent(next);
+      return next;
     };
 
-    slides.forEach(function (slide, i) {
-      var dot = doc.createElement('button');
-      dot.type = 'button';
-      dot.setAttribute('aria-label', '第 ' + (i + 1) + ' 张照片');
-      if (i === 0) dot.setAttribute('aria-current', 'true');
-      dot.addEventListener('click', function () {
-        pausedUntil = Date.now() + 8000;
-        goTo(i);
-      });
-      dotsWrap.appendChild(dot);
-      dots.push(dot);
-    });
+    setCurrent(0);
 
     var readScroll = function () {
       var index = Math.round(viewport.scrollLeft / viewport.clientWidth);
@@ -277,22 +265,13 @@
       });
     }, { passive: true });
 
-    if (prevBtn) prevBtn.addEventListener('click', function () {
-      pausedUntil = Date.now() + 8000;
-      goTo(current - 1);
-    });
-    if (nextBtn) nextBtn.addEventListener('click', function () {
-      pausedUntil = Date.now() + 8000;
-      goTo(current + 1);
-    });
-
     viewport.addEventListener('keydown', function (event) {
-      if (event.key === 'ArrowLeft') {
-        event.preventDefault();
-        goTo(current - 1);
-      } else if (event.key === 'ArrowRight') {
-        event.preventDefault();
-        goTo(current + 1);
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      pausedUntil = Date.now() + 9000;
+      var next = goTo(current + (event.key === 'ArrowLeft' ? -1 : 1));
+      if (event.target.matches('[data-photo-open]') && photoButtons[next]) {
+        photoButtons[next].focus({ preventScroll: true });
       }
     });
 
@@ -316,34 +295,17 @@
       if (reduceMotion || slides.length < 2) return;
 
       autoplay = window.setInterval(function () {
-        if (doc.hidden || !inView || hovering) return;
+        if (doc.hidden || !inView || hovering || (lightbox && lightbox.open)) return;
         if (Date.now() < pausedUntil) return;
         goTo(current + 1);
-      }, 4800);
-    };
-
-    /* 轮播是横向滚动，lazy 图片不会提前加载；接近视口时手动预取其余几张 */
-    var preloaded = false;
-
-    var preloadRest = function () {
-      if (preloaded) return;
-      preloaded = true;
-      slides.slice(1).forEach(function (slide) {
-        var img = slide.querySelector('img');
-        if (!img) return;
-        var src = img.getAttribute('src');
-        if (src) {
-          var pre = new Image();
-          pre.src = src;
-        }
-      });
+      }, 1300);
     };
 
     if ('IntersectionObserver' in window) {
       var carouselObserver = new IntersectionObserver(function (entries) {
         inView = entries[0].isIntersecting;
         if (inView) {
-          preloadRest();
+          preloadNear(current);
           startAuto();
         } else {
           stopAuto();
@@ -352,7 +314,7 @@
       carouselObserver.observe(carousel);
     } else {
       inView = true;
-      preloadRest();
+      preloadNear(current);
       startAuto();
     }
 
@@ -659,10 +621,9 @@
   var lightbox = $('.lightbox');
   var lightboxImg = $('[data-lightbox-img]');
   var lightboxCap = $('[data-lightbox-cap]');
-  var photoButtons = $$('.mosaic__item');
   var photos = photoButtons.map(function (btn) {
     var img = btn.querySelector('img');
-    return { thumb: img, src: img ? img.getAttribute('src') : '', alt: img ? img.getAttribute('alt') : '' };
+    return { src: img.getAttribute('src'), alt: img.alt };
   });
   var photoIndex = 0;
 
@@ -672,7 +633,7 @@
     lightboxImg.src = photo.src;
     lightboxImg.alt = photo.alt;
     if (lightboxCap) {
-      lightboxCap.textContent = 'OUR LOVE STORY · ' + pad(photoIndex + 1) + ' / ' + pad(photos.length);
+      lightboxCap.textContent = '照片 · ' + pad(photoIndex + 1) + ' / ' + pad(photos.length);
     }
   }
 

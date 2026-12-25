@@ -152,7 +152,7 @@ def build() -> None:
         im = finish(crop_ratio(load(key), 4 / 3, ay), 1200, 82)
         save_webp(im, f"carousel-{i}.webp", 82)
 
-    print("照片墙 / story")
+    print("轮播补充照片 / additional carousel photos")
     # (输出编号, key, 版式, anchor_y)，照片移出后保留其余照片的文件名
     story = [
         (2, "2202", "tall", 0.30),
