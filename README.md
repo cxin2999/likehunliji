@@ -9,7 +9,7 @@
 - 打开页面会按恒定速度自动下滑；速度在代码中配置，打断后 2 秒自动继续
 - 所有图片 / 字体 / 音乐均自托管，不依赖 CDN，不热链
 - 按报告 §5.1、§7.2 裁撤了礼物、点赞、送礼金、弹幕与宾客回执
-- 整站约 **2.8 MB**（图片 1.3 MB + 音乐 1.0 MB + 字体 42 KB + 预览图与裁切工具）
+- 整站约 **13.6 MB**（图片 1.3 MB + 音乐 11.9 MB + 字体 42 KB + 预览图与裁切工具）
 
 ---
 
@@ -115,7 +115,8 @@ python3 -m http.server 8000
 - 右上角音符按钮可随时暂停/继续；默认音量 48%
 - 想改成“只手动播放”：把 `assets/js/main.js` 顶部的 `AUTO_MUSIC.enabled` 改成 `false`
 - 想换播放器行为，改 `assets/js/main.js` 里 `audio.volume` 与 `toggleMusic()`
-- 现在的 `bgm.mp3` 由 `tools/build_audio.py` 合成（柔和音乐盒 / 毛毡钢琴质感），可以自由替换
+- 当前的 `bgm.mp3` 是王菲《人间》的 mp3（285 秒，约 11.9 MB，约 334 kbps，ffmpeg/Lavf 转码），可以直接替换
+- `tools/build_audio.py` 是备用方案：运行它会重新生成一段约 64 秒的原创音乐盒 BGM，并**覆盖**当前的 `bgm.mp3`；想保留《人间》请不要直接运行，或先备份
 
 ### 5. 自动下滑
 
@@ -295,7 +296,7 @@ python3 tools/build_fonts.py
 - **代码**：MIT（见 `LICENSE`）
 - **照片**：版权归新人所有，不在 MIT 授权范围内；`myPhotos/` 默认不进仓库，生成的 WebP 已剥离 EXIF / GPS
 - **字体**：SIL Open Font License，授权原文见 `assets/fonts/licenses/`
-- **音乐**：由 `tools/build_audio.py` 合成，可自由使用
+- **音乐**：当前 `bgm.mp3` 是王菲《人间》的 mp3；公开站点使用请确认版权/授权。`tools/build_audio.py` 可生成原创的 64 秒备用 BGM，可自由使用
 
 ---
 
